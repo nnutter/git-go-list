@@ -70,8 +70,9 @@ git-go-list -0                    # NUL delimiters for xargs -0
 ## Development
 
 ```sh
-mise run setup  # Install Git hooks
-mise run test   # Run tests with coverage
-mise run fix    # Run hk, applying available fixes
-mise run check  # Run hk without applying fixes
+mise run install   # Install Git hooks
+mise run validate  # Check, then test
+mise run test      # Run tests with coverage
+mise run fix       # Run hk, applying available fixes
+mise run check     # Run hk without applying fixes
 ```
