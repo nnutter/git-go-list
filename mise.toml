@@ -1,5 +1,5 @@
 [tools]
-go = "1.27.0"
+go = "latest"
 
 [env]
 GOPRIVATE = "github.com/nnutter/*"
