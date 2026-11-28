@@ -76,23 +76,7 @@ func WorktreeChangedFiles(startDir string, stagedOnly bool) ([]string, error) {
 	var relPaths []string
 
 	for rel, fileStatus := range status {
-		if fileStatus == nil {
-			continue
-		}
-
-		if stagedOnly {
-			if fileStatus.Staging != git.Unmodified && fileStatus.Staging != git.Untracked {
-				relPaths = append(relPaths, rel)
-			}
-
-			continue
-		}
-
-		staged := fileStatus.Staging != git.Unmodified && fileStatus.Staging != git.Untracked
-		unstaged := fileStatus.Worktree != git.Unmodified && fileStatus.Worktree != git.Untracked
-		untracked := fileStatus.Staging == git.Untracked || fileStatus.Worktree == git.Untracked
-
-		if staged || unstaged || untracked {
+		if matchesStatus(fileStatus, stagedOnly) {
 			relPaths = append(relPaths, rel)
 		}
 	}
@@ -106,6 +90,25 @@ func WorktreeChangedFiles(startDir string, stagedOnly bool) ([]string, error) {
 
 	return files, nil
 }
+
+func matchesStatus(status *git.FileStatus, stagedOnly bool) bool {
+	if status == nil {
+		return false
+	}
+
+	if stagedOnly {
+		switch status.Staging {
+		case git.Unmodified, git.Untracked:
+			return false
+		default:
+			return true
+		}
+	}
+
+	return hasChange(status.Staging) || hasChange(status.Worktree)
+}
+
+func hasChange(code git.StatusCode) bool { return code != git.Unmodified }
 
 func expandDirs(root string, relPaths []string) ([]string, error) {
 	var files []string

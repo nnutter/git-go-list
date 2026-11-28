@@ -74,11 +74,19 @@ func parseModulePath(goMod string) (string, error) {
 		return "", fmt.Errorf("parse %s: %w", goMod, err)
 	}
 
-	if f.Module == nil || f.Module.Mod.Path == "" {
+	if !hasModulePath(f.Module) {
 		return "", fmt.Errorf("missing module directive in %s", goMod)
 	}
 
 	return f.Module.Mod.Path, nil
+}
+
+func hasModulePath(module *modfile.Module) bool {
+	if module == nil {
+		return false
+	}
+
+	return module.Mod.Path != ""
 }
 
 // Package describes a Go package directory within a module.

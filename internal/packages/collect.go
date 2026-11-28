@@ -38,14 +38,7 @@ func Collect(opts Options) ([]gomod.Package, error) {
 		return nil, err
 	}
 
-	var files []string
-
-	if opts.RevRange != "" {
-		files, err = gitchanges.RangeChangedFiles(dir, opts.RevRange)
-	} else {
-		files, err = gitchanges.WorktreeChangedFiles(dir, opts.StagedOnly)
-	}
-
+	files, err := changedFiles(dir, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -62,31 +55,14 @@ func Collect(opts Options) ([]gomod.Package, error) {
 			continue
 		}
 
-		if !opts.AllFiles && !strings.HasSuffix(file, ".go") {
-			continue
-		}
-
-		pkg, ok, err := gomod.PackageForFile(mod, file)
+		pkg, ok, err := packageForChange(mod, file, opts.AllFiles)
 		if err != nil {
 			return nil, err
 		}
 
-		if !ok {
-			continue
+		if ok {
+			seen[pkg.ImportPath] = pkg
 		}
-
-		if opts.AllFiles && !strings.HasSuffix(file, ".go") {
-			hasGo, err := dirHasGoFiles(pkg.Dir)
-			if err != nil {
-				return nil, err
-			}
-
-			if !hasGo {
-				continue
-			}
-		}
-
-		seen[pkg.ImportPath] = pkg
 	}
 
 	pkgs := make([]gomod.Package, 0, len(seen))
@@ -98,6 +74,39 @@ func Collect(opts Options) ([]gomod.Package, error) {
 
 	return pkgs, nil
 }
+
+func changedFiles(dir string, opts Options) ([]string, error) {
+	if opts.RevRange != "" {
+		return gitchanges.RangeChangedFiles(dir, opts.RevRange)
+	}
+
+	return gitchanges.WorktreeChangedFiles(dir, opts.StagedOnly)
+}
+
+func packageForChange(mod gomod.Info, file string, allFiles bool) (gomod.Package, bool, error) {
+	if !allFiles && !isGoFile(file) {
+		return gomod.Package{}, false, nil
+	}
+
+	pkg, ok, err := gomod.PackageForFile(mod, file)
+	if err != nil {
+		return gomod.Package{}, false, err
+	}
+
+	if !ok {
+		return gomod.Package{}, false, nil
+	}
+
+	if isGoFile(file) {
+		return pkg, true, nil
+	}
+
+	hasGo, err := dirHasGoFiles(pkg.Dir)
+
+	return pkg, hasGo, err
+}
+
+func isGoFile(path string) bool { return strings.HasSuffix(path, ".go") }
 
 // SplitArgs separates an optional leading revision range from pathspecs.
 //
