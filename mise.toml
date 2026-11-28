@@ -18,9 +18,6 @@ yamlfmt = "latest"
 "go:golang.org/x/tools/cmd/goimports" = "latest"
 "go:golang.org/x/vuln/cmd/govulncheck" = "latest"
 
-[env]
-GOPRIVATE = "github.com/nnutter/*"
-
 [tasks.upgrade]
 description = "Upgrade and commit mise tools and shared hk config"
 run = "scripts/upgrade-tools"
