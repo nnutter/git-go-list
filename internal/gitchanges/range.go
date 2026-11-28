@@ -8,6 +8,7 @@ import (
 
 	git "github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/plumbing"
+	"github.com/go-git/go-git/v5/plumbing/format/diff"
 	"github.com/go-git/go-git/v5/plumbing/object"
 )
 
@@ -44,7 +45,7 @@ func parseRevRange(revRange string) (from, to string, threeDot bool, err error) 
 	}
 
 	if before, after, ok := strings.Cut(revRange, "..."); ok {
-		if before == "" || after == "" {
+		if missingEndpoint(before) || missingEndpoint(after) {
 			return "", "", false, fmt.Errorf("invalid range %q: expected <from>...<to>", revRange)
 		}
 
@@ -52,7 +53,7 @@ func parseRevRange(revRange string) (from, to string, threeDot bool, err error) 
 	}
 
 	if before, after, ok := strings.Cut(revRange, ".."); ok {
-		if before == "" || after == "" {
+		if missingEndpoint(before) || missingEndpoint(after) {
 			return "", "", false, fmt.Errorf("invalid range %q: expected <from>..<to>", revRange)
 		}
 
@@ -61,6 +62,8 @@ func parseRevRange(revRange string) (from, to string, threeDot bool, err error) 
 
 	return revRange, "HEAD", false, nil
 }
+
+func missingEndpoint(rev string) bool { return rev == "" }
 
 func twoDotFiles(repo *git.Repository, root, fromRev, toRev string) ([]string, error) {
 	from, err := resolveCommit(repo, fromRev)
@@ -143,14 +146,8 @@ func patchFiles(root string, from, to *object.Commit) ([]string, error) {
 
 	for _, fp := range patch.FilePatches() {
 		fromFile, toFile := fp.Files()
-
-		if fromFile != nil && fromFile.Path() != "" {
-			seen[fromFile.Path()] = struct{}{}
-		}
-
-		if toFile != nil && toFile.Path() != "" {
-			seen[toFile.Path()] = struct{}{}
-		}
+		recordPath(seen, fromFile)
+		recordPath(seen, toFile)
 	}
 
 	files := make([]string, 0, len(seen))
@@ -161,4 +158,14 @@ func patchFiles(root string, from, to *object.Commit) ([]string, error) {
 	sort.Strings(files)
 
 	return files, nil
+}
+
+func recordPath(seen map[string]struct{}, file diff.File) {
+	if file == nil {
+		return
+	}
+
+	if path := file.Path(); path != "" {
+		seen[path] = struct{}{}
+	}
 }
