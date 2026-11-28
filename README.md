@@ -1,9 +1,6 @@
 # git-go-list
 
-`git-go-list` mimics `go list` for changed code: it inspects staged,
-working tree, or commit-range changes with
-[go-git](https://github.com/go-git/go-git) (no `git` CLI) and prints the
-changed Go packages in the current module.
+`git-go-list` mimics `go list` for changed code: it inspects staged, working tree, or commit-range changes with [go-git](https://github.com/go-git/go-git) (no `git` CLI) and prints the changed Go packages in the current module.
 
 ## Install
 
@@ -73,7 +70,8 @@ git-go-list -0                    # NUL delimiters for xargs -0
 ## Development
 
 ```sh
-mise run tests    # go test -cover ./...
-mise run fixers   # gofumpt, goimports, go fix, tidy, testifylint
-mise run linters  # vet, staticcheck, errcheck, gosec, etc.
+mise run setup  # Install Git hooks
+mise run test   # Run tests with coverage
+mise run fix    # Run hk, applying available fixes
+mise run check  # Run hk without applying fixes
 ```
