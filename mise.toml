@@ -21,6 +21,10 @@ yamlfmt = "latest"
 [env]
 GOPRIVATE = "github.com/nnutter/*"
 
+[tasks.upgrade]
+description = "Upgrade and commit mise tools and shared hk config"
+run = "scripts/upgrade-tools"
+
 [tasks.all]
 description = "Run fix, test, and check"
 run = [{ task = "fix" }, { task = "test" }, { task = "check" }]
