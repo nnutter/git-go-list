@@ -10,7 +10,7 @@ concurrency:
 env:
   GOPRIVATE: github.com/nnutter
 jobs:
-  validation:
+  validate:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
