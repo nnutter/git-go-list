@@ -36,6 +36,7 @@ jobs:
           # A cache from a pull request could reach the published artifacts.
           cache: false
           install_args: go
+          auto_update: true
       # A static binary runs on both platforms without a C toolchain per target.
       # The link flag suits a main package that declares `var version string`.
       - name: Build
